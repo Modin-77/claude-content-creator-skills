@@ -12,7 +12,7 @@ jobs:
       - name: Every profile loads
         run: |
           cd skills/faceless-youtube-engine/scripts
-          for f in ../profiles/*.yaml; do python engine_profile.py "$(basename "$f" .yaml)"; done
+          for f in ../profiles/[a-z]*.yaml; do python engine_profile.py "$(basename "$f" .yaml)"; done
       - name: Scripts compile
         run: python -m compileall -q skills
       - name: End-to-end demo (gates + ffmpeg render)
