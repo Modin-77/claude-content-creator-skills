@@ -1,0 +1,3 @@
+- [VERIFIED] DEMO ONLY, not a real claim: in 1999 a small team had 3 months of money and 12 employees | scene 2 | https://example.com/demo ; https://example.org/demo
+- [VERIFIED] DEMO ONLY: a customer paid 50 dollars | scene 3 | https://example.com/demo ; https://example.org/demo
+- [VERIFIED] DEMO ONLY: the year was 1999 | scene 1 | https://example.com/demo ; https://example.org/demo

@@ -34,8 +34,11 @@ Examples of what changes between niches: rankings ("Top 10") use `visuals.mode: 
 | `scripts/studio/studio_helper.js` | In-page Studio upload/schedule helper (inject with the browser tool) |
 | `scripts/studio/audit_scheduled.js` | Walks every Studio list page and counts scheduled dates |
 
+## Try the demo (no accounts or keys)
+`python examples/demo-episode/run_demo.py` makes placeholder images, runs the gates with the `demo-shorts` profile and renders a Short with `examples/ffmpeg-renderer/render_short.py` (ffmpeg only: Ken Burns on images, optional narration audio, no captions or music).
+
 ## Engine boundary (read this)
-The skill does NOT ship a video renderer. Drawing frames and synthesising voice (Remotion, Kokoro, Blender, ffmpeg) is channel-specific code, called through the profile's `pipeline_commands`. The `fortune-ruin` profile points at that channel's own `tools/` folder, which is not part of this repo. For a new channel, either point `pipeline_commands` at your own renderer or have Claude build one that satisfies: input `script.md` + assets, output an encoded video at the profile's aspect/length.
+The skill does NOT ship a studio-grade video renderer (only the small ffmpeg example above). Drawing frames and synthesising voice (Remotion, Kokoro, Blender, ffmpeg) is channel-specific code, called through the profile's `pipeline_commands`. The `fortune-ruin` profile points at that channel's own `tools/` folder, which is not part of this repo. For a new channel, either point `pipeline_commands` at your own renderer or have Claude build one that satisfies: input `script.md` + assets, output an encoded video at the profile's aspect/length.
 
 ## Known limits
 - Studio selectors in `studio_helper.js` and `audit_scheduled.js` are brittle and reflect Studio as of Nov 2026. If a step reports a missing element, fix the selector.

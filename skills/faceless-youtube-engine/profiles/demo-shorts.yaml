@@ -1,0 +1,59 @@
+# Quick-start profile: generic faceless Shorts, no external services, renders with the bundled ffmpeg example renderer.
+# Copy it as a starting point for your own niche (rankings, tips, explainers).
+name: demo-shorts
+channel: {handle: "@YourChannel", niche: "generic faceless Shorts demo", audience: "global English", language: en-US}
+schedule:
+  owner_timezone: UTC
+  audience_timezone: America/New_York
+  slots_audience_local: ["12:00", "20:00"]
+  per_day: 2
+  skip_days: []
+  long_video_slot_owner_local: "03:00"
+formats:
+  short:
+    aspect: "9:16"
+    resolution: [1080, 1920]
+    fps: 30
+    words_min: 40
+    words_max: 90
+    seconds_min: 15
+    seconds_max: 45
+    wps_estimate: 2.4
+    title_max_chars: 50
+    title_suffix: " #shorts"
+    last_line_echoes_first: true
+    min_visuals: 4
+    max_graphics_share: 0.30
+style: {hook: "Open mid-action or with a hard number.", first_visual_seconds: 2.5, retention: "A turn every 2-3 sentences, loop ending.", never: [], numbers_as_digits: true}
+voice: {engine: none, name: "", speed: 1.0, pronunciation_file: ""}
+visuals:
+  mode: custom_folder
+  sources_in_order: ["images/ in each episode folder"]
+  forbidden: ["unlicensed images"]
+  record_credit: {source_url: true, creator: true, license: true, file: credits.json}
+  graphics_fallback: [stat]
+  review_loop: "look at every image before scripting"
+facts:
+  file: facts.md
+  line_format: "- [STATUS] claim | scene N | url1 ; url2"
+  statuses: [VERIFIED, CORRECTED, REMOVED, UNVERIFIED]
+  blocking_status: UNVERIFIED
+  every_number_in_narration_must_appear_in_a_verified_line: true
+  batch_size: 15
+  independent_checker_for_high_stakes: true
+policy: {disclaimer: "", disclaimer_required_in_description: false, never: [], ai_disclosure: "tick the box if realistic AI visuals are used", music: "royalty-free only"}
+metadata: {base_tags: ["shorts", "explainer"], tags_min: 2, tags_max: 12, never_tag: "competitor names", description_limit: 5000, description_template: "{hook}\n\n{sources}", max_sources: 3, pinned_comment_max_chars: 300}
+paths:
+  episodes_dir: episodes
+  batch_dir: research/batch1
+  schedule_file: research/batch1/schedule.md
+  relink_file: relink_schedule.md
+  render_tools_dir: skills/faceless-youtube-engine/examples/ffmpeg-renderer
+  upload_file: out/upload.mp4
+  payload_file: upload_short.json
+  rendered_name: "{folder}.mp4"
+pipeline_commands:
+  render_short: "python skills/faceless-youtube-engine/examples/ffmpeg-renderer/render_short.py {ep}"
+encode: {max_mb: 10, ffmpeg_args: "-c:v libx264 -b:v 1500k -maxrate 1800k -bufsize 3000k -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart"}
+audio: {loudness_lufs: -14, music_under_voice_db: -28}
+cleanup: {delete: [images, props.json], delete_in_out_except: ["{folder}.mp4"], keep: [script.md, facts.md, credits.json], require_spot_check: true}
