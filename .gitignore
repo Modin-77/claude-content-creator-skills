@@ -1,0 +1,45 @@
+# rendered media and generated files
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.srt
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.tif
+*.tiff
+out/
+audio/
+images/
+contact/
+models/
+music/*
+!music/README.txt
+
+# secrets and sessions
+.env
+.env.*
+*.key
+*.pem
+cookies*
+*cookie*
+*.cookies
+token*.json
+client_secret*.json
+credentials*.json
+!profiles/*.yaml
+
+# tooling
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

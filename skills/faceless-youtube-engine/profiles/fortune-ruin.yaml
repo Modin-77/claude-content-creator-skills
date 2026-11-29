@@ -1,0 +1,137 @@
+# Profile: Fortune & Ruin (@FortuneAndRuinHistory)
+# American economic / business history as rise-and-fall stories, TTS over archival photos and motion graphics.
+# Every value below comes from this channel's CLAUDE.md permanent rules (A-I) and Batch 1 (Shorts 36-82).
+
+name: fortune-ruin
+channel:
+  handle: "@FortuneAndRuinHistory"
+  niche: "American economic and business history, rise-and-fall documentaries"
+  audience: "US viewers"
+  language: en-US
+
+# ---------------------------------------------------------------- scheduling
+schedule:
+  owner_timezone: Asia/Karachi        # PC and Studio display time (PKT)
+  audience_timezone: America/New_York # real tz database name, so DST is handled for you
+  # Local time in the AUDIENCE timezone. 20:00 ET = 06:00 PKT next day (winter), 12:00 ET = 22:00 PKT same day.
+  slots_audience_local: ["12:00", "20:00"]
+  per_day: 2
+  skip_days: []                       # ISO dates to leave alone (e.g. days already full)
+  long_video_slot_owner_local: "03:00"
+
+# ---------------------------------------------------------------- formats
+formats:
+  short:
+    aspect: "9:16"
+    resolution: [1080, 1920]
+    fps: 30
+    words_min: 85
+    words_max: 95                     # house rule was 70-105; Batch 1 overshoots were 43-45 s, so the cap is tightened
+    seconds_min: 25
+    seconds_max: 42
+    wps_estimate: 2.4                 # spoken words per second for the chosen voice; recalibrate with: validate_batch.py --calibrate
+    title_max_chars: 45
+    title_suffix: " #shorts #history #finance"   # only where the metadata step appends it; titles themselves stay <= title_max_chars
+    last_line_echoes_first: true      # loop ending
+    min_visuals: 4                    # verified, aspect-safe images in the folder BEFORE the script is written
+    max_graphics_share: 0.30
+  long:
+    aspect: "16:9"
+    resolution: [1920, 1080]
+    fps: 30
+    seconds_min: 420                  # hard floor: 7:00 of narration (target 8-12 min)
+    seconds_max: 900
+    words_min: 1050
+    words_max: 2000
+    title_max_chars: 62
+    min_visuals: 40
+    max_graphics_share: 0.30
+    thumbnails: {variants: 2, max_words: 3, max_bytes: 2000000}
+
+# ---------------------------------------------------------------- hooks and style
+style:
+  hook: "First sentence is mid-action (in medias res). Never a greeting, title card or 'In this video'."
+  first_visual_seconds: 2.5
+  retention: "Open loop in the first 15 s, a turn every 60-90 s, ending that points to the next video."
+  never: ["Exhibit A/B/C chapter names", "brand card in the first 30 s (opt-in)"]
+  numbers_as_digits: true
+voice:
+  engine: kokoro-onnx
+  name: am_michael
+  speed: 1.0
+  pronunciation_file: tools/pronunciations.py     # path relative to the project root
+
+# ---------------------------------------------------------------- visuals
+visuals:
+  mode: public_domain_archive
+  sources_in_order:
+    - openverse(pdm,cc0)
+    - wikidata_p18
+    - wikipedia_file_exact
+    - smithsonian_open_access
+    - internet_archive_flickr_commons
+    - nara
+    - nypl
+    - wikipedia_article_images
+  forbidden: ["Pexels for period scenes", "CC BY / CC BY-SA", "AI-generated realistic images of real people", "loc.gov scraping", "commons.wikimedia.org (blocked on the owner's PC)"]
+  record_credit: {source_url: true, creator: true, license: true, file: credits.json}
+  graphics_fallback: [stat, chart, timeline, quote_card, map, newspaper_card]
+  review_loop: "contact sheet -> look -> reject mismatches (wrong person/era/place, diagram, modern colour photo)"
+
+# ---------------------------------------------------------------- facts and policy
+facts:
+  file: facts.md
+  line_format: "- [STATUS] claim | scene N | url1 ; url2"
+  statuses: [VERIFIED, CORRECTED, REMOVED, UNVERIFIED]
+  blocking_status: UNVERIFIED
+  every_number_in_narration_must_appear_in_a_verified_line: true
+  batch_size: 15                      # verify in blocks of 15-20 claims/topics
+  independent_checker_for_high_stakes: true
+policy:
+  disclaimer: "For education and entertainment only. Not financial advice."
+  disclaimer_required_in_description: true
+  never: ["investment advice", "misleading titles or thumbnails", "fake quotes", "graphic violence", "copied footage/thumbnails/music"]
+  ai_disclosure: "tick 'altered or synthetic content' only if realistic AI visuals were used; otherwise No"
+  music: "YouTube Audio Library only (owner downloads into music/)"
+
+# ---------------------------------------------------------------- metadata
+metadata:
+  base_tags: ["American business history", "economic history", "financial history", "US history", "business documentary", "Wall Street", "money history"]
+  tags_min: 8
+  tags_max: 12
+  never_tag: "competitor channel names"
+  description_limit: 5000
+  description_template: "{hook}\n\nSources:\n{sources}\n\n{disclaimer}\n\n#Shorts #History #Finance"
+  max_sources: 3
+  pinned_comment_max_chars: 300
+
+# ---------------------------------------------------------------- files and pipeline
+paths:
+  episodes_dir: episodes
+  batch_dir: research/shorts_batch1
+  schedule_file: research/shorts_batch1/schedule.md
+  relink_file: relink_schedule.md
+  render_tools_dir: tools             # the Remotion/Kokoro renderer stays in the project (see README, "Engine boundary")
+  upload_file: out/upload.mp4         # encoded copy used for Studio upload (<10 MB for Shorts)
+  payload_file: upload_short.json
+  rendered_name: "{folder}.mp4"
+pipeline_commands:                    # run from the project root; {ep} = episodes/<folder>
+  narrate:  ".venv\\Scripts\\python.exe -I tools\\narrate.py {ep}"
+  fetch:    ".venv\\Scripts\\python.exe -I tools\\fetch_images.py {ep}"
+  contact:  ".venv\\Scripts\\python.exe -I tools\\contact_sheet.py {ep}"
+  reject:   ".venv\\Scripts\\python.exe -I tools\\reject_image.py {ep} <file>"
+  render_short: ".venv\\Scripts\\python.exe -I tools\\make_short.py {ep} --no-music"
+  render_long:  ".venv\\Scripts\\python.exe -I tools\\make_video.py {ep}"
+encode:
+  max_mb: 10
+  ffmpeg_args: "-c:v libx264 -b:v 1500k -maxrate 1800k -bufsize 3000k -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart"
+audio:
+  loudness_lufs: -14
+  music_under_voice_db: -28
+
+# ---------------------------------------------------------------- cleanup (gate 5)
+cleanup:
+  delete: [audio, images, contact, props.json, timing.json]
+  delete_in_out_except: ["{folder}.mp4", "{folder}.srt"]
+  keep: [script.md, facts.md, credits.json, credits_manual.txt, sources.txt, upload.md, upload_short.json, thumbnails, scene_times.json]
+  require_spot_check: true

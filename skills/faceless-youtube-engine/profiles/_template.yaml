@@ -1,0 +1,118 @@
+# Profile template. Copy to profiles/<your-niche>.yaml, replace every value, delete comments you do not need.
+# All scripts take:  --profile <your-niche>   (file name without .yaml)
+# Rule: every number below is a gate. validate_batch.py fails the batch if a Short/video breaks it.
+
+name: my-niche                         # must match the file name
+channel:
+  handle: "@YourChannel"
+  niche: "one sentence: what the channel covers"
+  audience: "who watches (country, age, interest)"
+  language: en-US
+
+schedule:
+  owner_timezone: UTC                  # the timezone your computer / Studio shows. Use IANA names (Asia/Karachi, Europe/London)
+  audience_timezone: America/New_York  # where most viewers live
+  slots_audience_local: ["12:00", "20:00"]   # publish times as viewers' local clock; DST is handled automatically
+  per_day: 2
+  skip_days: []                        # ISO dates (YYYY-MM-DD) already full
+  long_video_slot_owner_local: "03:00"
+
+formats:                               # delete the format you do not make
+  short:
+    aspect: "9:16"
+    resolution: [1080, 1920]
+    fps: 30
+    words_min: 60                      # script word budget (narration only)
+    words_max: 90
+    seconds_min: 20
+    seconds_max: 45                    # HARD cap checked against the rendered file
+    wps_estimate: 2.5                  # spoken words per second for your voice; run validate_batch.py --calibrate to measure
+    title_max_chars: 50
+    title_suffix: " #shorts"
+    last_line_echoes_first: false      # true = looping ending
+    min_visuals: 4                     # verified assets required BEFORE writing the script
+    max_graphics_share: 0.30
+  long:
+    aspect: "16:9"
+    resolution: [1920, 1080]
+    fps: 30
+    seconds_min: 480
+    seconds_max: 900
+    words_min: 1200
+    words_max: 2200
+    title_max_chars: 62
+    min_visuals: 30
+    max_graphics_share: 0.30
+    thumbnails: {variants: 2, max_words: 3, max_bytes: 2000000}
+
+style:
+  hook: "describe your hook style (question, shock stat, mid-action line, cliffhanger, 'Number 10 is...')"
+  first_visual_seconds: 2.5
+  retention: "describe your loop / turn cadence"
+  never: []
+  numbers_as_digits: true
+voice:
+  engine: kokoro-onnx                  # or elevenlabs, edge-tts, human, none (silent / music-only)
+  name: "voice-id"
+  speed: 1.0
+  pronunciation_file: ""
+
+visuals:
+  mode: public_domain_archive          # public_domain_archive | stock_broll | ai_render | local_3d | screen_capture | data_charts | custom_folder
+  sources_in_order: []                 # e.g. [openverse, smithsonian] / [pexels, pixabay] / [blender_render] / [assets/]
+  forbidden: []                        # licences or sources you must never use
+  record_credit: {source_url: true, creator: true, license: true, file: credits.json}
+  graphics_fallback: [stat, chart]
+  review_loop: "how you check every asset matches its scene"
+
+facts:
+  file: facts.md                       # set "" for niches with no factual claims (pure entertainment)
+  line_format: "- [STATUS] claim | scene N | url1 ; url2"
+  statuses: [VERIFIED, CORRECTED, REMOVED, UNVERIFIED]
+  blocking_status: UNVERIFIED
+  every_number_in_narration_must_appear_in_a_verified_line: true
+  batch_size: 15
+  independent_checker_for_high_stakes: true
+policy:
+  disclaimer: ""                       # e.g. "Not medical advice." Leave empty if none is needed
+  disclaimer_required_in_description: false
+  never: []
+  ai_disclosure: "when to tick YouTube's altered/synthetic content box"
+  music: "allowed music source"
+
+metadata:
+  base_tags: []
+  tags_min: 8
+  tags_max: 12
+  never_tag: "competitor channel names"
+  description_limit: 5000
+  description_template: "{hook}\n\nSources:\n{sources}\n\n{disclaimer}"
+  max_sources: 3
+  pinned_comment_max_chars: 300
+
+paths:                                 # all relative to the project root where you run the scripts
+  episodes_dir: episodes
+  batch_dir: research/batch1
+  schedule_file: research/batch1/schedule.md
+  relink_file: relink_schedule.md
+  render_tools_dir: tools              # your renderer (Remotion, Blender, ffmpeg script...). The skill does not ship one.
+  upload_file: out/upload.mp4
+  payload_file: upload_short.json
+  rendered_name: "{folder}.mp4"
+pipeline_commands:                     # exact shell commands for each stage, {ep} = episode folder
+  narrate: ""
+  fetch: ""
+  render_short: ""
+  render_long: ""
+encode:
+  max_mb: 10
+  ffmpeg_args: "-c:v libx264 -b:v 1500k -maxrate 1800k -bufsize 3000k -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart"
+audio:
+  loudness_lufs: -14
+  music_under_voice_db: -28
+
+cleanup:
+  delete: [audio, images, props.json, timing.json]
+  delete_in_out_except: ["{folder}.mp4"]
+  keep: [script.md, facts.md, credits.json, upload.md, upload_short.json, thumbnails]
+  require_spot_check: true
