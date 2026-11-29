@@ -1,0 +1,3 @@
+- [VERIFIED] DEMO ONLY: in 1999 a small team had 12 employees | scene 1 | https://example.com/a
+- [UNVERIFIED] DEMO ONLY: the founder promised never to lose a customer | scene 2 | https://example.com/b
+- [VERIFIED][KEY] DEMO ONLY: high-stakes claim with one domain only | scene 2 | https://example.com/c ; https://example.com/d

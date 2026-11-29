@@ -17,3 +17,7 @@ jobs:
         run: python -m compileall -q skills
       - name: End-to-end demo (gates + ffmpeg render)
         run: python skills/faceless-youtube-engine/examples/demo-episode/run_demo.py
+      - name: fact-check-gate passes the good example and blocks the bad one
+        run: |
+          python skills/fact-check-gate/scripts/check_facts.py skills/fact-check-gate/examples/pass
+          if python skills/fact-check-gate/scripts/check_facts.py skills/fact-check-gate/examples/fail; then echo "bad example passed"; exit 1; fi

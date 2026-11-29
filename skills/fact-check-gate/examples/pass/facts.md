@@ -1,0 +1,2 @@
+- [VERIFIED] DEMO ONLY: in 1999 a small team had 12 employees and 3 months of cash | scene 1 | https://example.com/a ; https://example.org/b
+- [VERIFIED][KEY] DEMO ONLY: a customer paid 50 dollars; founder said "small proof beats a big plan every time" | scene 2 | https://example.com/c ; https://example.org/d

@@ -10,8 +10,9 @@
 | Skill | What it does |
 |---|---|
 | [**faceless-youtube-engine**](skills/faceless-youtube-engine) | Run a faceless YouTube channel (Shorts + long videos) from one YAML profile: outlier research, visual sourcing, fact-check gate, word-count/duration gates, timezone-aware scheduling, YouTube Studio upload automation, audit and cleanup. |
+| [**fact-check-gate**](skills/fact-check-gate) | Block any script until every number, date, name and quote is sourced and marked VERIFIED/CORRECTED/REMOVED. Batches of 15-20, independent checker for high-stakes claims, plus `check_facts.py` (no dependencies) that fails if the script says anything numeric or quoted that is not on the list. |
 
-More coming (fact-checking, Studio scheduling, hooks and outlier research as standalone skills). Star the repo to follow along.
+More coming (Studio scheduling, hooks and outlier research as standalone skills). Star the repo to follow along.
 
 ## Why this exists
 
@@ -43,6 +44,13 @@ wrote .../short-demo-episode/out/short-demo-episode.mp4  28.7s  (4 scenes, 4 ima
 
 The demo uses placeholder images and the bundled ffmpeg example renderer. It proves the pipeline wiring; real channels bring their own images, voice and renderer.
 
+## Fact gate in one command
+
+```bash
+python skills/fact-check-gate/scripts/check_facts.py skills/fact-check-gate/examples/fail   # BLOCKED: unverified claim, 1-domain KEY claim, unlisted number, unlisted quote
+python skills/fact-check-gate/scripts/check_facts.py skills/fact-check-gate/examples/pass   # PASS
+```
+
 ## Use it with Claude Code
 
 ```bash
@@ -62,7 +70,7 @@ Copy `skills/faceless-youtube-engine/profiles/_template.yaml` to `profiles/<nich
 - It cannot promise views or subscribers. It makes production consistent and policy-safe; topics and storytelling still decide results.
 
 ## Roadmap
-- [ ] Standalone `fact-check-gate` skill
+- [x] Standalone `fact-check-gate` skill
 - [ ] Standalone `youtube-studio-scheduler` skill
 - [ ] Captions + music in the example renderer
 - [ ] More niche profiles (rankings, tech, science, 3D history)
